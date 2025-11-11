@@ -1,0 +1,127 @@
+import os
+import re
+from textwrap import dedent
+
+try:
+    from openai import OpenAI
+except Exception as e:
+    raise RuntimeError("OpenAI SDK not installed. Run `pip install openai`.") from e
+
+
+class LLMClient:
+    """
+    ChatGPT wrapper:
+      - generate_sql: NL + schema -> single SELECT for SQLite
+      - repair_sql: fix failing SQL
+      - beautify: summarize + tabulate results for users
+    """
+
+    def __init__(self, model_generate: str = "gpt-4o-mini", model_beautify: str = "gpt-4o-mini"):
+        if "OPENAI_API_KEY" not in os.environ:
+            raise RuntimeError("OPENAI_API_KEY is not set.")
+        self.client = OpenAI()
+        self.model_generate = model_generate
+        self.model_beautify = model_beautify
+
+    @staticmethod
+    def _extract_sql(text: str) -> str:
+        # Prefer fenced ```sql blocks, else fallback to raw text.
+        m = re.search(r"```sql\s*(.*?)```", text, re.DOTALL | re.IGNORECASE)
+        if m:
+            return m.group(1).strip().rstrip(";")
+        m = re.search(r"```\s*(.*?)```", text, re.DOTALL)
+        if m:
+            return m.group(1).strip().rstrip(";")
+        return (text or "").strip().rstrip(";")
+
+    def generate_sql(self, nl_request: str, schema_summary: str) -> str:
+        system = dedent("""\
+            You are a senior data engineer writing **SQLite** queries.
+            - Return exactly ONE statement.
+            - SELECT-only (or WITH ... SELECT). No writes/DDL.
+            - Use existing tables/columns only. No hallucinations.
+            - If aggregation is implied, include GROUP BY.
+            - Output your SQL only inside a single ```sql fenced block.
+        """)
+        user = dedent(f"""\
+            Natural language request:
+            ---
+            {nl_request}
+            ---
+
+            SQLite schema:
+            ---
+            {schema_summary}
+            ---
+
+            Produce a single SELECT statement answering the request.
+        """)
+        resp = self.client.chat.completions.create(
+            model=self.model_generate,
+            temperature=0.2,
+            messages=[{"role": "system", "content": system},
+                      {"role": "user", "content": user}],
+        )
+        content = resp.choices[0].message.content or ""
+        return self._extract_sql(content)
+
+    def repair_sql(self, nl_request: str, schema_summary: str, bad_sql: str, error_msg: str) -> str:
+        system = "You fix broken SQLite queries. Return exactly one corrected SELECT in ```sql fences."
+        user = dedent(f"""\
+            Natural language request:
+            {nl_request}
+
+            Schema:
+            {schema_summary}
+
+            Previous SQL:
+            {bad_sql}
+
+            SQLite error:
+            {error_msg}
+
+            Return one corrected SELECT statement in a ```sql``` block.
+        """)
+        resp = self.client.chat.completions.create(
+            model=self.model_generate,
+            temperature=0.2,
+            messages=[{"role": "system", "content": system},
+                      {"role": "user", "content": user}],
+        )
+        return self._extract_sql(resp.choices[0].message.content or "")
+
+    def beautify(self, nl_request: str, sql: str, columns: list[str], rows: list[tuple]) -> str:
+        # cap rows to keep prompt small
+        rows = (rows or [])[:50]
+        header = " | ".join(columns or [])
+        body_lines = [" | ".join("" if v is None else str(v) for v in r) for r in rows]
+        body = "\n".join(body_lines) if body_lines else "(no rows)"
+
+        system = dedent("""\
+            You are a helpful data analyst.
+            - Start with a 1–2 sentence explanation.
+            - Then output a compact markdown table of the provided data.
+            - If many rows provided, mention that only top rows are shown.
+            - If empty, say 'No results' and suggest a likely refinement.
+        """)
+        user = dedent(f"""\
+            User request: {nl_request}
+
+            SQL that was executed:
+            {sql}
+
+            Columns: {columns}
+            Row count provided: {len(rows)}
+
+            Pipe-delimited data:
+            {header}
+            {body}
+        """)
+        resp = self.client.chat.completions.create(
+            model=self.model_beautify,
+            temperature=0.3,
+            messages=[{"role": "system", "content": system},
+                      {"role": "user", "content": user}],
+        )
+        return resp.choices[0].message.content or ""
+

