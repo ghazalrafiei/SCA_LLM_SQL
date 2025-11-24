@@ -10,7 +10,7 @@ class CLI:
         self.app = app
 
     def loop(self):
-        print("Login demo (SQLite + ChatGPT)\nType 'exit' as username to quit.\n")
+        # print("Login demo (SQLite + ChatGPT)\nType 'exit' as username to quit.\n")
         # try:
         #     username = input("Username: ").strip()
         #     if username.lower() in {"exit", "quit"}:

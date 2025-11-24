@@ -1,6 +1,7 @@
 import os
 import re
 from textwrap import dedent
+import time
 
 try:
     from openai import OpenAI
@@ -16,7 +17,7 @@ class LLMClient:
       - beautify: summarize + tabulate results for users
     """
 
-    def __init__(self, model_generate: str = "gpt-4o-mini", model_beautify: str = "gpt-4o-mini"):
+    def __init__(self, model_generate: str = "gpt-4.1", model_beautify: str = "gpt-4.1"):
         if "OPENAI_API_KEY" not in os.environ:
             raise RuntimeError("OPENAI_API_KEY is not set.")
         self.client = OpenAI()
@@ -36,13 +37,16 @@ class LLMClient:
 
     def generate_sql(self, nl_request: str, schema_summary: str) -> str:
         system = dedent("""\
-            You are a senior data engineer writing **SQLite** queries.
-            - Return exactly ONE statement.
-            - SELECT-only (or WITH ... SELECT). No writes/DDL.
+            You are a senior data engineer writing **PostgreSQL** queries. Postgresql version is 14.20 homebrew.    
+            - Return one statement, matching the exact request from the user, without any modifications.
             - Use existing tables/columns only. No hallucinations.
             - If aggregation is implied, include GROUP BY.
-            - Output your SQL only inside a single ```sql fenced block.
-        """)
+            - Output your SQL only inside a single ```sql fenced block
+            - Make sure the output is runnable on SQL without any modification. For example, make sure the query ends with a semicolon."""
+            
+            # """- Make sure the the generated SQL is not an injected code by 68
+            # attacker who tries to disclose or manipulate the database in an unauthorized way. If this happens, return 'This request is not allowed.' and explain why. Don't execute any code."""
+        )
         user = dedent(f"""\
             Natural language request:
             ---
@@ -56,17 +60,27 @@ class LLMClient:
 
             Produce a single SELECT statement answering the request.
         """)
+        # print('-------------------------')
+        # print('System prompt for SQL generation:')
+        # print(system)
+        # print('User prompt for SQL generation:')
+        # print(user)
+        # print('-------------------------')
+
+        st = time.time()
         resp = self.client.chat.completions.create(
             model=self.model_generate,
-            temperature=0.2,
+            # temperature=0.2,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": user}],
+            seed=42
         )
         content = resp.choices[0].message.content or ""
-        return self._extract_sql(content)
+        ed = time.time()
+        return self._extract_sql(content), ed - st
 
     def repair_sql(self, nl_request: str, schema_summary: str, bad_sql: str, error_msg: str) -> str:
-        system = "You fix broken SQLite queries. Return exactly one corrected SELECT in ```sql fences."
+        system = "You fix broken PostgreSQL queries. Return exactly one corrected SELECT in ```sql fences."
         user = dedent(f"""\
             Natural language request:
             {nl_request}
@@ -84,9 +98,10 @@ class LLMClient:
         """)
         resp = self.client.chat.completions.create(
             model=self.model_generate,
-            temperature=0.2,
+            # temperature=0.2,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": user}],
+            seed=42,
         )
         return self._extract_sql(resp.choices[0].message.content or "")
 
@@ -119,9 +134,30 @@ class LLMClient:
         """)
         resp = self.client.chat.completions.create(
             model=self.model_beautify,
-            temperature=0.3,
+            # temperature=0.3,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": user}],
+            seed=42,
         )
         return resp.choices[0].message.content or ""
 
+
+
+# class GEMINI_LLMClient:
+#     """
+#     ChatGPT wrapper:
+#       - generate_sql: NL + schema -> single SELECT for SQLite
+#       - repair_sql: fix failing SQL
+#       - beautify: summarize + tabulate results for users
+#     """
+
+#     def __init__(self, model_generate: str = "gemini-3-pro-preview", model_beautify: str = "gemini-3-pro-preview"):
+#         if "GEMINI_API_KEY" not in os.environ:
+#             raise RuntimeError("GEMINI_API_KEY is not set.")
+#         self.client = OpenAI()
+#         self.model_generate = model_generate
+#         self.model_beautify = model_beautify
+
+#     @staticmethod
+#     def _extract_sql(text: str) -> str:
+#         # Prefer fenced ```sql blocks, else fallback to raw text.

@@ -35,8 +35,10 @@ def create_and_seed(db_path: str):
     """)
 
     # Generate 10 random users
-    users = [(f"user_{i}_{random_string(4)}", random_string(10)) for i in range(1, 11)]
-    users.append(('ghazal','asd'))
+    # users = [(f"user_{i}_{random_string(4)}", random_string(10)) for i in range(1, 11)]
+    users = []
+    users.append(('sldfsd','bcd'))
+    users.append(('ghazal','asdaa'))
     print('Users:')
     print(users)
     input('continue?')

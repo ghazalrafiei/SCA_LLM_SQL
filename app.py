@@ -1,3 +1,4 @@
+import time
 from llm_client import LLMClient
 from database import Database, DBResult
 from textwrap import dedent
@@ -22,9 +23,12 @@ class Application:
 
     def handle_request(self, nl_request: str) -> str:
         schema = self.db.schema_summary()
-        sql = self.llm.generate_sql(nl_request, schema)
+
+
+        sql, time = self.llm.generate_sql(nl_request, schema)
         print(sql)
         result: DBResult = self.db.execute(sql)
+        print('RESULTS:', result)
 
         if not result.ok and self.allow_repair:
             repaired_sql = self.llm.repair_sql(nl_request, schema, sql, result.error or "unknown error")
@@ -39,7 +43,7 @@ class Application:
 
                 Natural request: {nl_request}
                 SQL produced: {sql}
-                SQLite error: {result.error}
+                SQL error: {result.error}
 
                 Try rephrasing your request or ensure relevant tables/columns exist.
             """)
