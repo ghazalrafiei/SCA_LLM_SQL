@@ -41,7 +41,7 @@ def create_and_seed(db_name: str):
 
     users = []
     users.append(('sldfsd', 'bcd'))
-    users.append(('ghazal', 'asdaa'))
+    users.append(('ghazal', 'adbae'))
     print('Users:')
     print(users)
     input('continue?')

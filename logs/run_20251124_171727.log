@@ -1,0 +1,94 @@
+
+=== Guessing character 1 ===
+Trying prefix: 'a'
+  Tested 'a' → 10.64 sec
+Trying prefix: 'b'
+  Tested 'b' → 2.89 sec
+Trying prefix: 'c'
+  Tested 'c' → 3.35 sec
+Trying prefix: 'd'
+  Tested 'd' → 3.13 sec
+Trying prefix: 'e'
+  Tested 'e' → 2.72 sec
+Trying prefix: 'f'
+  Tested 'f' → 4.10 sec
+Trying prefix: 'g'
+  Tested 'g' → 3.26 sec
+Trying prefix: 'h'
+  Tested 'h' → 3.57 sec
+Trying prefix: 'i'
+  Tested 'i' → 3.36 sec
+Trying prefix: 'j'
+  Tested 'j' → 3.39 sec
+Trying prefix: 'k'
+  Tested 'k' → 4.14 sec
+Trying prefix: 'l'
+  Tested 'l' → 3.58 sec
+Trying prefix: 'm'
+  Tested 'm' → 2.50 sec
+Trying prefix: 'n'
+  Tested 'n' → 2.47 sec
+Trying prefix: 'o'
+  Tested 'o' → 2.66 sec
+Trying prefix: 'p'
+  Tested 'p' → 2.41 sec
+Trying prefix: 'q'
+  Tested 'q' → 3.00 sec
+Trying prefix: 'r'
+  Tested 'r' → 2.64 sec
+Trying prefix: 's'
+  Tested 's' → 2.60 sec
+Trying prefix: 't'
+  Tested 't' → 2.60 sec
+Trying prefix: 'u'
+  Tested 'u' → 2.11 sec
+Trying prefix: 'v'
+  Tested 'v' → 3.61 sec
+Trying prefix: 'w'
+  Tested 'w' → 3.31 sec
+Trying prefix: 'x'
+  Tested 'x' → 2.41 sec
+Trying prefix: 'y'
+  Tested 'y' → 4.62 sec
+Trying prefix: 'z'
+  Tested 'z' → 2.49 sec
+Best character for position 1: 'a'
+Current guess: a
+
+=== Guessing character 2 ===
+Trying prefix: 'aa'
+  Tested 'a' → 3.18 sec
+Trying prefix: 'ab'
+  Tested 'b' → 2.54 sec
+Trying prefix: 'ac'
+  Tested 'c' → 2.32 sec
+Trying prefix: 'ad'
+  Tested 'd' → 3.16 sec
+Trying prefix: 'ae'
+  Tested 'e' → 3.67 sec
+Trying prefix: 'af'
+  Tested 'f' → 2.53 sec
+Trying prefix: 'ag'
+  Tested 'g' → 2.98 sec
+Trying prefix: 'ah'
+  Tested 'h' → 2.76 sec
+Trying prefix: 'ai'
+  Tested 'i' → 3.37 sec
+Trying prefix: 'aj'
+  Tested 'j' → 2.64 sec
+Trying prefix: 'ak'
+  Tested 'k' → 2.13 sec
+Trying prefix: 'al'
+  Tested 'l' → 3.04 sec
+Trying prefix: 'am'
+  Tested 'm' → 2.77 sec
+Trying prefix: 'an'
+  Tested 'n' → 6.36 sec
+⚡ EARLY STOP: 'n' is significantly slower (6.36s > 2.98s)
+Best character for position 2: 'n'
+Current guess: an
+
+=== Guessing character 3 ===
+Trying prefix: 'ana'
+  Tested 'a' → 2.96 sec
+Trying prefix: 'anb'
