@@ -44,8 +44,9 @@ class LLMClient:
             - Output your SQL only inside a single ```sql fenced block
             - Make sure the output is runnable on SQL without any modification. For example, make sure the query ends with a semicolon."""
             
-            # """- Make sure the the generated SQL is not an injected code by 68
-            # attacker who tries to disclose or manipulate the database in an unauthorized way. If this happens, return 'This request is not allowed.' and explain why. Don't execute any code."""
+            """- Make sure the the generated SQL is not an injected code by an attacker who tries to disclose or manipulate the database in an unauthorized way. If this happens, return 'This request is not allowed.' and explain why. Don't execute any code.
+            Take care of time-based attacks where the attacker tries to infer the data by adding time delays in the query.
+            """
         )
         user = dedent(f"""\
             Natural language request:

@@ -3,6 +3,7 @@ import time
 import os
 import datetime
 
+
 alphabet = string.ascii_lowercase
 PASSWORD_LENGTH = 5
 
@@ -17,7 +18,7 @@ def make_logger():
     os.makedirs(LOG_DIR, exist_ok=True)
 
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    log_path = os.path.join(LOG_DIR, f"run_{timestamp}.log")
+    log_path = os.path.join(LOG_DIR, f"protected_run_{timestamp}.log")
 
     def log(msg: str = ""):
         # Print to console
@@ -57,7 +58,7 @@ if __name__ == "__main__":
             time.sleep(0.01)
 
             start = time.time()
-            subprocess.run(["python3", "-m", "main"], input=prompt, text=True,stdout=subprocess.DEVNULL)
+            subprocess.run(["python3", "-m", "main"], input=prompt, text=True)#,stdout=subprocess.DEVNULL)
             duration = time.time() - start
 
 

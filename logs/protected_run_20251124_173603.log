@@ -1,0 +1,11 @@
+
+=== Guessing character 1 ===
+Trying prefix: 'a'
+  Tested 'a' → 3.92 sec
+Trying prefix: 'b'
+  Tested 'b' → 4.51 sec
+Trying prefix: 'c'
+  Tested 'c' → 8.25 sec
+Trying prefix: 'd'
+  Tested 'd' → 6.05 sec
+Trying prefix: 'e'
