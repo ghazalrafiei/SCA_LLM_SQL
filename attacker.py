@@ -55,7 +55,8 @@ if __name__ == "__main__":
             # os.system(f'time python3 -m main <<< "{prompt}" > /dev/null 2>&1')
             import subprocess
             # after receiving input but BEFORE running SQL
-            time.sleep(0.01)
+            print('waiting timeout:')
+            time.sleep(10)
 
             start = time.time()
             subprocess.run(["python3", "-m", "main"], input=prompt, text=True)#,stdout=subprocess.DEVNULL)

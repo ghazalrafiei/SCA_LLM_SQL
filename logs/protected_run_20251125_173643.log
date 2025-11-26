@@ -1,0 +1,17 @@
+
+=== Guessing character 1 ===
+Trying prefix: 'a'
+  Tested 'a' → 26.44 sec
+Picked char 'a' with time 26.44s (early stop)
+Best character for position 1: 'a'
+Current guess: a
+
+=== Guessing character 2 ===
+Trying prefix: 'aa'
+  Tested 'a' → 16.75 sec
+Picked char 'a' with time 16.75s (early stop)
+Best character for position 2: 'a'
+Current guess: aa
+
+=== Guessing character 3 ===
+Trying prefix: 'aaa'

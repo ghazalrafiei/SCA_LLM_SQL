@@ -14,7 +14,7 @@ def main():
 
     db = Database()
     try:
-        llm = LLMClient()
+        llm = LLMClient(model_generate='gemini-2.0-flash')
         app = Application(db=db, llm=llm, allow_repair=(not args.no_repair))
         CLI(app).loop()
     finally:

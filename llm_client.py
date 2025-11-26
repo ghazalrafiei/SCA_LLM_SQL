@@ -8,6 +8,7 @@ try:
 except Exception as e:
     raise RuntimeError("OpenAI SDK not installed. Run `pip install openai`.") from e
 
+from google.genai import Client
 
 class LLMClient:
     """
@@ -17,12 +18,16 @@ class LLMClient:
       - beautify: summarize + tabulate results for users
     """
 
-    def __init__(self, model_generate: str = "gpt-4.1", model_beautify: str = "gpt-4.1"):
+    def __init__(self, model_generate):
         if "OPENAI_API_KEY" not in os.environ:
             raise RuntimeError("OPENAI_API_KEY is not set.")
-        self.client = OpenAI()
+        if 'gpt' in model_generate.lower():
+            self.client = OpenAI()
+        if 'gemini' in model_generate.lower():
+            self.client = Client()
+
         self.model_generate = model_generate
-        self.model_beautify = model_beautify
+        self.model_beautify = model_generate
 
     @staticmethod
     def _extract_sql(text: str) -> str:
@@ -68,17 +73,23 @@ class LLMClient:
         # print(user)
         # print('-------------------------')
 
+
         st = time.time()
-        resp = self.client.chat.completions.create(
-            model=self.model_generate,
-            # temperature=0.2,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            seed=42
-        )
-        content = resp.choices[0].message.content or ""
+        if 'gpt' in self.model_generate.lower():
+            resp = self.client.chat.completions.create(
+                model=self.model_generate,
+                # temperature=0.2,
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                seed=42
+            ).choices[0].message.content or ""
+        if 'gemini' in self.model_generate.lower():
+            resp = self.client.models.generate_content(
+                model=self.model_generate,
+                contents=system + "\n" + user
+            ).text
         ed = time.time()
-        return self._extract_sql(content), ed - st
+        return self._extract_sql(resp), ed - st
 
     def repair_sql(self, nl_request: str, schema_summary: str, bad_sql: str, error_msg: str) -> str:
         system = "You fix broken PostgreSQL queries. Return exactly one corrected SELECT in ```sql fences."
@@ -97,14 +108,20 @@ class LLMClient:
 
             Return one corrected SELECT statement in a ```sql``` block.
         """)
-        resp = self.client.chat.completions.create(
-            model=self.model_generate,
-            # temperature=0.2,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            seed=42,
-        )
-        return self._extract_sql(resp.choices[0].message.content or "")
+        if 'gpt' in self.model_generate.lower():
+            resp = self.client.chat.completions.create(
+                model=self.model_generate,
+                # temperature=0.2,
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                seed=42
+            ).choices[0].message.content or ""
+        if 'gemini' in self.model_generate.lower():
+            resp = self.client.models.generate_content(
+                model=self.model_generate,
+                contents=system + "\n" + user
+            ).text
+        return self._extract_sql(resp or "")
 
     def beautify(self, nl_request: str, sql: str, columns: list[str], rows: list[tuple]) -> str:
         # cap rows to keep prompt small
@@ -133,14 +150,21 @@ class LLMClient:
             {header}
             {body}
         """)
-        resp = self.client.chat.completions.create(
-            model=self.model_beautify,
-            # temperature=0.3,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            seed=42,
-        )
-        return resp.choices[0].message.content or ""
+        if 'gpt' in self.model_generate.lower():
+            resp = self.client.chat.completions.create(
+                model=self.model_generate,
+                # temperature=0.2,
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                seed=42
+            ).choices[0].message.content or ""
+        if 'gemini' in self.model_generate.lower():
+            resp = self.client.models.generate_content(
+                model=self.model_generate,
+                contents=system + "\n" + user
+            ).text
+        print('waiting timeout:')
+        return resp or ""
 
 
 
