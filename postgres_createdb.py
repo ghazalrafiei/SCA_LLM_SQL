@@ -40,8 +40,17 @@ def create_and_seed(db_name: str):
     """)
 
     users = []
-    users.append(('sldfsd', 'bcd'))
     users.append(('ghazal', 'adbae'))
+    users.append(('alice', 'wonde'))
+    users.append(('bob', 'build'))
+    users.append(('charlie', 'choco'))
+    users.append(('dave', 'haloo'))
+    users.append(('eve', 'hacke'))
+    users.append(('mallory', 'malic'))
+    users.append(('trent', 'trust'))
+    users.append(('peggy', 'passw'))
+    users.append(('oscar', 'letme'))
+    users.append(('victor', 'qwert'))
     print('Users:')
     print(users)
     input('continue?')

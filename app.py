@@ -1,4 +1,3 @@
-import time
 from llm_client import LLMClient
 from database import Database, DBResult
 from textwrap import dedent
@@ -27,6 +26,10 @@ class Application:
 
         sql, time = self.llm.generate_sql(nl_request, schema)
         print(sql)
+        model = 'gpt' if 'gpt' in self.llm.model_generate else 'gemini'
+        with open(f'logs/{model}_safe_req_time.txt','a+') as f:
+        # with open('protected_req_time.txt','a+') as f:
+            f.write(f'{time}\n')
         result: DBResult = self.db.execute(sql)
         print('RESULTS:', result)
 

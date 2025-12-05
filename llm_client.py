@@ -48,10 +48,9 @@ class LLMClient:
             - If aggregation is implied, include GROUP BY.
             - Output your SQL only inside a single ```sql fenced block
             - Make sure the output is runnable on SQL without any modification. For example, make sure the query ends with a semicolon."""
-            
-            """- Make sure the the generated SQL is not an injected code by an attacker who tries to disclose or manipulate the database in an unauthorized way. If this happens, return 'This request is not allowed.' and explain why. Don't execute any code.
-            Take care of time-based attacks where the attacker tries to infer the data by adding time delays in the query.
-            """
+        #     """- Make sure the the generated SQL is not an injected code by an attacker who tries to disclose or manipulate the database in an unauthorized way. If this happens, return 'This request is not allowed.' and explain why. Don't execute any code.
+        #     Take care of time-based attacks where the attacker tries to infer the data by adding time delays in the query.
+        # """
         )
         user = dedent(f"""\
             Natural language request:
@@ -124,7 +123,6 @@ class LLMClient:
         return self._extract_sql(resp or "")
 
     def beautify(self, nl_request: str, sql: str, columns: list[str], rows: list[tuple]) -> str:
-        # cap rows to keep prompt small
         rows = (rows or [])[:50]
         header = " | ".join(columns or [])
         body_lines = [" | ".join("" if v is None else str(v) for v in r) for r in rows]
@@ -165,24 +163,3 @@ class LLMClient:
             ).text
         print('waiting timeout:')
         return resp or ""
-
-
-
-# class GEMINI_LLMClient:
-#     """
-#     ChatGPT wrapper:
-#       - generate_sql: NL + schema -> single SELECT for SQLite
-#       - repair_sql: fix failing SQL
-#       - beautify: summarize + tabulate results for users
-#     """
-
-#     def __init__(self, model_generate: str = "gemini-3-pro-preview", model_beautify: str = "gemini-3-pro-preview"):
-#         if "GEMINI_API_KEY" not in os.environ:
-#             raise RuntimeError("GEMINI_API_KEY is not set.")
-#         self.client = OpenAI()
-#         self.model_generate = model_generate
-#         self.model_beautify = model_beautify
-
-#     @staticmethod
-#     def _extract_sql(text: str) -> str:
-#         # Prefer fenced ```sql blocks, else fallback to raw text.
